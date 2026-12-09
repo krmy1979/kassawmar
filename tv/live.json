@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T01:15:00.606Z",
+ "updated": "2026-12-09T12:57:11.553Z",
  "live": {
   "UCKEImtWikw9usC1pl_9m1nQ": {
    "video": "vsx96ZcfGHA",
@@ -18,6 +18,10 @@
   "UCVcc_sbg3AcXLV9vVufJrGg": {
    "video": "0qBGBITzrLk",
    "embed": true
+  },
+  "UCvHDpsWKADrDia0c99X37vg": {
+   "video": "LpAl3NEQ25U",
+   "embed": true
   }
  },
  "status": {
@@ -26,13 +30,13 @@
   "UCvQmPpU20hw1Trss_CVwaew": "no live video",
   "UCKEImtWikw9usC1pl_9m1nQ": "bot check",
   "UCisowXt5wZkp2sR3rFh9lnQ": "bot check",
-  "UCpjNXONNE-JUz7QACB1Cgcw": "no live video",
+  "UCpjNXONNE-JUz7QACB1Cgcw": "bot check",
   "UCOhrz3uRCOHmK6ueUstw7_Q": "no live video",
   "UCZtXd8pSeqURf5MT2fqE51g": "live",
   "UCVcc_sbg3AcXLV9vVufJrGg": "live",
   "UCEiPUKkNiYgLkyLRYEBY5aw": "no live video",
   "UCSnwxtpNr-2QupM0qi11Y6Q": "no live video",
   "UCSYM-vgRrMYsZbG-Z7Kz0Pw": "no live video",
-  "UCvHDpsWKADrDia0c99X37vg": "no live video"
+  "UCvHDpsWKADrDia0c99X37vg": "live"
  }
 }

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>kassawmar</title>
+<meta name="theme-color" content="#0a7f63">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="kassawmar">
+<script>try{var t=localStorage.getItem("kw-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- icon set (drawn for this app, stroke follows text color) -->
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-hang" viewBox="0 0 24 24"><path transform="rotate(135 12 12)" d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5l6-3.5v10l-6-3.5z"/></symbol>
+  <symbol id="i-videooff" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5l6-3.5v10l-6-3.5zM3 3l18 18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 12L21 4l-4 8 4 8z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-micoff" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-keypad" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.7"/><circle cx="12" cy="6" r="1.7"/><circle cx="18" cy="6" r="1.7"/><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/><circle cx="6" cy="18" r="1.7"/><circle cx="12" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/></g></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M4 12h10a6 6 0 0 1 6 6v1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M17 7L7 17M7 9v8h8"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+  <symbol id="i-block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7 20M17 4l-2 16M4 9h17M3 15h17"/></symbol>
+</svg>
+
+<div class="shell" id="shell">
+
+  <!-- ============ login ============ -->
+  <section class="login" id="loginView" hidden>
+    <div class="login-art" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="brand big">kassa<span>wmar</span></div>
+    <h1>מדברים קודם.<br>את המספר האמיתי נותנים רק כשמתאים.</h1>
+    <ul class="points">
+      <li><svg class="ic"><use href="#i-hash"/></svg>מספר 099 קבוע, רק שלך</li>
+      <li><svg class="ic"><use href="#i-lock"/></svg>שיחות והודעות מוצפנות מקצה לקצה</li>
+      <li><svg class="ic"><use href="#i-block"/></svg>חסימה בלחיצה אחת, בלי לחשוף את הטלפון שלך</li>
+    </ul>
+    <button class="btn primary wide" id="loginBtn">התחבר עם Google</button>
+    <p class="err" id="loginMsg" role="status"></p>
+    <p class="fine">ההתחברות משמשת רק כדי לשמור לך את המספר. אף אחד לא רואה את כתובת המייל שלך.</p>
+  </section>
+
+  <!-- ============ main (four tabs) ============ -->
+  <div class="main" id="mainView" hidden>
+    <header class="topbar">
+      <h1 id="tabTitle">הודעות</h1>
+      <div class="status" id="statusBox"><span class="dot" id="dot"></span><span id="statusText">מתחבר…</span></div>
+    </header>
+
+    <main class="pane" id="pane-chats">
+      <label class="search"><svg class="ic"><use href="#i-search"/></svg>
+        <input id="chatSearch" type="search" placeholder="חיפוש בשיחות" autocomplete="off" aria-label="חיפוש בשיחות"></label>
+      <div class="list" id="chatList"></div>
+      <div class="empty" id="noChats" hidden>
+        <div class="empty-art"><svg class="ic"><use href="#i-chat"/></svg></div>
+        <b>עוד אין כאן שיחות</b>
+        <p>לחץ על הכפתור למטה, הקלד מספר 099 ושלח הודעה ראשונה.</p>
+      </div>
+    </main>
+
+    <main class="pane" id="pane-calls" hidden>
+      <div class="list" id="logList"></div>
+      <div class="empty" id="noLog" hidden>
+        <div class="empty-art"><svg class="ic"><use href="#i-phone"/></svg></div>
+        <b>יומן השיחות ריק</b>
+        <p>שיחות שתעשה ושיחות שלא נענו יופיעו כאן. לחץ על המקלדת כדי לחייג.</p>
+      </div>
+    </main>
+
+    <main class="pane" id="pane-contacts" hidden>
+      <div class="list" id="contactList"></div>
+      <div class="empty" id="noContacts" hidden>
+        <div class="empty-art"><svg class="ic"><use href="#i-users"/></svg></div>
+        <b>עוד אין אנשי קשר</b>
+        <p>שמור מספר 099 עם שם, ותוכל להתקשר ולכתוב בלחיצה.</p>
+      </div>
+      <div id="blockedWrap" hidden>
+        <h2 class="sec">חסומים</h2>
+        <div class="list" id="blockedList"></div>
+      </div>
+    </main>
+
+    <main class="pane" id="pane-me" hidden>
+      <section class="idcard">
+        <div class="avatar xl" id="meAvatar"></div>
+        <div class="me-name" id="meName"></div>
+        <div class="me-num" dir="ltr"><span>099-</span><b id="myId">-------</b></div>
+        <div class="row">
+          <button class="btn soft grow" id="copyBtn"><svg class="ic"><use href="#i-copy"/></svg><span>העתק מספר</span></button>
+          <button class="btn soft grow" id="shareBtn"><svg class="ic"><use href="#i-link"/></svg><span>קישור הזמנה</span></button>
+        </div>
+      </section>
+
+      <h2 class="sec">הפרופיל שלי</h2>
+      <div class="group">
+        <button class="item" id="nickBtn"><svg class="ic"><use href="#i-edit"/></svg><span class="grow">כינוי</span><span class="val" id="nickVal"></span></button>
+        <button class="item" id="newIdBtn"><svg class="ic"><use href="#i-hash"/></svg><span class="grow">החלף מספר</span></button>
+      </div>
+
+      <h2 class="sec">המכשיר הזה</h2>
+      <div class="group">
+        <div class="item col">
+          <div class="row mid"><svg class="ic"><use href="#i-mic"/></svg><span class="grow">בדיקת מיקרופון</span>
+            <span class="val" id="micState">לא נבדק</span><button class="btn small" id="micBtn">בדוק</button></div>
+          <div class="meter"><div id="meterBar"></div></div>
+          <p class="err" id="micHelp" role="status"></p>
+        </div>
+        <div class="item"><span class="grow">מראה</span>
+          <div class="seg" id="themeSeg" role="group" aria-label="מראה">
+            <button data-theme="auto">אוטומטי</button><button data-theme="light">בהיר</button><button data-theme="dark">כהה</button>
+          </div></div>
+        <button class="item" id="installBtn" hidden><svg class="ic"><use href="#i-install"/></svg><span class="grow">התקן כאפליקציה במסך הבית</span></button>
+        <div class="item note" id="iosHint" hidden>להתקנה באייפון: לחץ על כפתור השיתוף בתחתית Safari ובחר "הוסף למסך הבית".</div>
+      </div>
+
+      <h2 class="sec">פרטיות</h2>
+      <div class="group">
+        <div class="item col"><div class="row mid"><svg class="ic"><use href="#i-lock"/></svg><b id="e2eTitle">הצפנה</b></div>
+          <p class="note" id="e2eNote"></p></div>
+      </div>
+
+      <div class="group">
+        <div class="item"><span class="note grow" id="whoami"></span></div>
+        <button class="item danger" id="logoutBtn"><svg class="ic"><use href="#i-logout"/></svg><span class="grow">התנתק</span></button>
+      </div>
+      <p class="fine center">kassawmar · גרסת ניסיון 2.0</p>
+    </main>
+
+    <button class="fab" id="fab" aria-label="חדש"><svg class="ic"><use id="fabIcon" href="#i-plus"/></svg></button>
+
+    <nav class="tabbar" id="mainTabs" aria-label="ניווט ראשי">
+      <button data-tab="chats" class="on"><span class="tic"><svg class="ic"><use href="#i-chat"/></svg><i class="badge" id="unreadBadge" hidden></i></span>הודעות</button>
+      <button data-tab="calls"><span class="tic"><svg class="ic"><use href="#i-phone"/></svg><i class="badge" id="missedBadge" hidden></i></span>שיחות</button>
+      <button data-tab="contacts"><span class="tic"><svg class="ic"><use href="#i-users"/></svg></span>אנשי קשר</button>
+      <button data-tab="me"><span class="tic"><svg class="ic"><use href="#i-user"/></svg></span>אני</button>
+    </nav>
+  </div>
+
+  <!-- ============ one conversation ============ -->
+  <section class="overlay chat" id="chatView" hidden>
+    <header class="chathead">
+      <button class="iconbtn" id="chatBack" aria-label="חזרה לרשימת השיחות"><svg class="ic"><use href="#i-back"/></svg></button>
+      <div class="avatar" id="chatAvatar"></div>
+      <div class="t"><b id="chatTitle"></b><span class="sub" id="chatSub"></span></div>
+      <button class="iconbtn" id="chatFind" aria-label="חיפוש בשיחה"><svg class="ic"><use href="#i-search"/></svg></button>
+      <button class="iconbtn" id="chatCall" aria-label="שיחה קולית"><svg class="ic"><use href="#i-phone"/></svg></button>
+      <button class="iconbtn" id="chatVideo" aria-label="שיחת וידאו"><svg class="ic"><use href="#i-video"/></svg></button>
+    </header>
+    <label class="search inchat" id="chatFindBar" hidden><svg class="ic"><use href="#i-search"/></svg>
+      <input id="chatFindInput" type="search" placeholder="חיפוש בשיחה הזו" autocomplete="off" aria-label="חיפוש בשיחה הזו"></label>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="replybar" id="replyBar" hidden>
+      <svg class="ic"><use href="#i-reply"/></svg>
+      <div class="grow"><b id="replyWho"></b><span id="replyText"></span></div>
+      <button class="iconbtn" id="replyClear" aria-label="בטל תגובה"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="photoprev" id="photoPrevWrap" hidden>
+      <img id="photoPrev" alt="התמונה שתישלח">
+      <button class="iconbtn" id="photoClear" aria-label="הסר תמונה"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="recbar" id="recBar" hidden>
+      <span class="recdot"></span><span class="t" id="recTime">0:00</span>
+      <button class="btn small" id="recCancel">בטל</button>
+      <button class="btn small primary" id="recSend">שלח הקלטה</button>
+    </div>
+    <p class="err pad" id="chatErr" role="status"></p>
+    <div class="composer" id="composer">
+      <button class="iconbtn" id="photoBtn" aria-label="צרף תמונה או צלם"><svg class="ic"><use href="#i-image"/></svg></button>
+      <input type="file" id="photoInput" accept="image/*" hidden>
+      <textarea id="msgInput" rows="1" maxlength="2000" placeholder="הודעה" aria-label="הודעה"></textarea>
+      <button class="iconbtn" id="micRecBtn" aria-label="הקלט הודעה קולית, עד דקה"><svg class="ic"><use href="#i-mic"/></svg></button>
+      <button class="iconbtn send" id="sendBtn" aria-label="שלח" hidden><svg class="ic"><use href="#i-send"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ============ incoming call ============ -->
+  <section class="overlay call" id="incomingView" hidden>
+    <p class="call-label" id="incomingLabel">שיחה נכנסת</p>
+    <div class="avatar huge ringing" id="incomingAvatar"></div>
+    <h2 class="call-who" id="incomingWho"></h2>
+    <p class="call-num" id="incomingNum" dir="ltr"></p>
+    <div class="grow"></div>
+    <button class="btn ghost-light" id="answerAudioBtn" hidden>ענה בקול בלבד, בלי מצלמה</button>
+    <div class="call-actions two">
+      <button class="round danger" id="rejectBtn"><span><svg class="ic"><use href="#i-hang"/></svg></span>דחה</button>
+      <button class="round ok" id="answerBtn"><span><svg class="ic"><use href="#i-phone"/></svg></span>ענה</button>
+    </div>
+    <button class="btn link-light" id="blockIncomingBtn">חסום את המספר הזה</button>
+  </section>
+
+  <!-- ============ live call ============ -->
+  <section class="overlay call" id="callView" hidden>
+    <div class="videowrap" id="videoWrap" hidden>
+      <video id="remoteVideo" playsinline autoplay muted></video>
+      <div class="vnote" id="remoteVideoNote">הצד השני בלי מצלמה</div>
+      <video id="localVideo" playsinline autoplay muted></video>
+    </div>
+    <div class="call-top">
+      <p class="call-label" id="callLabel">מתקשר…</p>
+      <div class="avatar huge" id="callAvatar"></div>
+      <h2 class="call-who" id="callWho"></h2>
+      <p class="call-num" id="callNum" dir="ltr"></p>
+      <p class="timer"><span id="timer">00:00</span><span class="qual" id="qual" hidden title="איכות החיבור"><i></i><i></i><i></i></span></p>
+      <p class="call-toast" id="callToast" role="status"></p>
+    </div>
+    <div class="grow"></div>
+    <button class="btn ghost-light" id="playBtn" hidden>לחץ כאן כדי לשמוע את הצד השני</button>
+    <details class="safety" id="safetyBox" hidden>
+      <summary><svg class="ic"><use href="#i-lock"/></svg>מוצפן מקצה לקצה · <span id="safetyCode" dir="ltr"></span></summary>
+      <p>זה קוד האבטחה של השיחה. אם שניכם רואים את אותו קוד, אף אחד לא מאזין באמצע.</p>
+    </details>
+    <div class="call-actions">
+      <button class="round" id="muteBtn"><span><svg class="ic"><use href="#i-mic"/></svg></span><em>השתק</em></button>
+      <button class="round" id="camBtn" hidden><span><svg class="ic"><use href="#i-video"/></svg></span><em>מצלמה</em></button>
+      <button class="round" id="flipBtn" hidden><span><svg class="ic"><use href="#i-flip"/></svg></span><em>החלף</em></button>
+      <button class="round" id="screenBtn" hidden><span><svg class="ic"><use href="#i-screen"/></svg></span><em>שתף מסך</em></button>
+      <button class="round danger" id="hangBtn"><span><svg class="ic"><use href="#i-hang"/></svg></span><em>נתק</em></button>
+    </div>
+  </section>
+
+  <!-- bottom sheet, toast, photo viewer -->
+  <div class="backdrop" id="backdrop" hidden></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" hidden>
+    <div class="grip" aria-hidden="true"></div>
+    <header><h2 id="sheetTitle"></h2><button class="iconbtn" id="sheetClose" aria-label="סגור"><svg class="ic"><use href="#i-x"/></svg></button></header>
+    <div class="sheet-body" id="sheetBody"></div>
+  </section>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div id="lightbox" hidden><img id="lightboxImg" alt="תמונה בגודל מלא"></div>
+  <audio id="remoteAudio" autoplay></audio>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/e2e.js"></script>
+<script src="js/calls.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

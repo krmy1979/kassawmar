@@ -21,7 +21,7 @@ let peer, localStream, currentCall, pendingCall, timerInt, muted = false;
 let fb = null, user = null, myNum = null, lastPeer = null;
 let contacts = [], blocked = [];
 let uiMode = "login";                       // login | idle | incoming | call
-let myCard = { name: "", devs: {} };        // my public card: nickname + this account's device keys
+let myCard = { name: "", devs: {}, user: "" };        // my public card: nickname + this account's device keys
 let rulesV2 = false;                        // true once the new Firebase security rules are published
 const nickByNum = {};                       // number -> nickname the other side chose
 
@@ -184,16 +184,18 @@ async function getCard(uid, maxAge = 300000){
   } catch(e){ return hit ? hit.card : null; }
 }
 function saveCard(){
-  return fb.F.setDoc(ref("cards", user.uid), { name: myCard.name || "", devs: myCard.devs || {}, updated: fb.F.serverTimestamp() });
+  const card = { name: myCard.name || "", devs: myCard.devs || {}, updated: fb.F.serverTimestamp() };
+  if (myCard.user) card.user = myCard.user;
+  return fb.F.setDoc(ref("cards", user.uid), card);
 }
 // load my card, add this device's key to it. If the cards collection is refused, the old rules are still in force.
 async function initCard(){
-  rulesV2 = false; myCard = { name: "", devs: {} }; cardCache.clear();
+  rulesV2 = false; myCard = { name: "", devs: {}, user: "" }; cardCache.clear();
   let exists = false;
   try {
     const s = await fb.F.getDoc(ref("cards", user.uid));
     exists = s.exists();
-    if (exists) { const d = s.data(); myCard = { name: String(d.name || "").slice(0, 30), devs: d.devs && typeof d.devs === "object" ? d.devs : {} }; }
+    if (exists) { const d = s.data(); myCard = { name: String(d.name || "").slice(0, 30), devs: d.devs && typeof d.devs === "object" ? d.devs : {}, user: typeof d.user === "string" ? d.user : "" }; }
   } catch(e){ return; }
   let dirty = !exists;
   if (E2E.ok && (!myCard.devs[E2E.devId] || myCard.devs[E2E.devId].k !== E2E.pub)) {

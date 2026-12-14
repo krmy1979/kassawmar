@@ -52,6 +52,9 @@
   <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/></symbol>
   <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a2.5 2.5 0 0 0 5 0v-1a9 9 0 1 0-3.5 7.1"/></symbol>
+  <symbol id="i-once" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></symbol>
   <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7 20M17 4l-2 16M4 9h17M3 15h17"/></symbol>
 </svg>
 
@@ -126,7 +129,12 @@
       <h2 class="sec">הפרופיל שלי</h2>
       <div class="group">
         <button class="item" id="nickBtn"><svg class="ic"><use href="#i-edit"/></svg><span class="grow">כינוי</span><span class="val" id="nickVal"></span></button>
+        <button class="item" id="userBtn"><svg class="ic"><use href="#i-at"/></svg><span class="grow">שם משתמש</span><span class="val" id="userVal" dir="ltr"></span></button>
         <button class="item" id="newIdBtn"><svg class="ic"><use href="#i-hash"/></svg><span class="grow">החלף מספר</span></button>
+      </div>
+
+      <div class="group">
+        <button class="item" id="onceBtn"><svg class="ic"><use href="#i-once"/></svg><span class="grow">קישור חד־פעמי לשיחה<span class="note" style="display:block">עובד לאדם אחד, פעם אחת, במשך 24 שעות</span></span></button>
       </div>
 
       <h2 class="sec">המכשיר הזה</h2>
@@ -155,7 +163,7 @@
         <div class="item"><span class="note grow" id="whoami"></span></div>
         <button class="item danger" id="logoutBtn"><svg class="ic"><use href="#i-logout"/></svg><span class="grow">התנתק</span></button>
       </div>
-      <p class="fine center">kassawmar · גרסת ניסיון 2.0</p>
+      <p class="fine center">kassawmar · גרסת ניסיון 2.1</p>
     </main>
 
     <button class="fab" id="fab" aria-label="חדש"><svg class="ic"><use id="fabIcon" href="#i-plus"/></svg></button>
@@ -267,6 +275,7 @@
 <script src="js/e2e.js"></script>
 <script src="js/calls.js"></script>
 <script src="js/chat.js"></script>
+<script src="js/extras.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

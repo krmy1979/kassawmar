@@ -28,6 +28,7 @@ function personSheet(n){
       item("video", "שיחת וידאו", () => placeCall(n, true)),
       item("chat", "שלח הודעה", () => startChatByNum(n)),
       item("edit", c ? "שנה שם" : "שמור באנשי הקשר", () => addContactSheet(n, c ? c.name : "")),
+      item("flag", "דווח", () => reportSheet(n), "danger"),
       isBlocked ? item("check", "בטל חסימה", () => { blocked = blocked.filter(x => x !== n); savePrivate(); renderContacts(); toast("החסימה בוטלה") })
                 : item("block", "חסום", () => confirmSheet("לחסום את " + label(n) + "?", "הוא לא יוכל להתקשר אליך או לכתוב לך. אפשר לבטל את החסימה בכל רגע.", "חסום", () => { blockNum(n); toast("המספר נחסם"); }, true), "danger"),
       c ? item("trash", "מחק מאנשי הקשר", () => confirmSheet("למחוק את " + c.name + "?", "השיחות וההודעות איתו נשארות.", "מחק", () => { contacts = contacts.filter(x => x.n !== n); savePrivate(); renderContacts(); renderChats(); renderLog(); }, true), "danger") : null)
@@ -73,11 +74,10 @@ function addContact(n, name){
 }
 function addContactSheet(n, name){
   const fields = [];
-  if (!n) fields.push({ key: "n", label: "מספר", num: true, max: 12, placeholder: "099-0000000" });
+  if (!n) fields.push({ key: "n", label: "מספר 099 או @שם משתמש", max: 21, placeholder: "099-0000000" });
   fields.push({ key: "name", label: n ? "שם ל־" + fmt(n) : "שם", value: name || "", max: 40 });
-  formSheet(n ? (name ? "שינוי שם" : "שמירת איש קשר") : "איש קשר חדש", fields, "שמור", v => {
-    const num = n || normNum(v.n);
-    if (!num) throw "המספר צריך להיות 099 ועוד 7 ספרות.";
+  formSheet(n ? (name ? "שינוי שם" : "שמירת איש קשר") : "איש קשר חדש", fields, "שמור", async v => {
+    const num = n || await toNum(v.n);
     if (num === myNum) throw "זה המספר שלך.";
     if (!v.name) throw "כתוב שם לאיש הקשר.";
     addContact(num, v.name.slice(0, 40));
@@ -104,8 +104,8 @@ function dialSheet(prefill){
   if (navigator.maxTouchPoints > 0) inp.blur();
 }
 function newChatSheet(){
-  const f = formSheet("הודעה חדשה", [{ key: "n", label: "למי? מספר 099", num: true, max: 12, placeholder: "099-0000000" }], "פתח שיחה", async v => {
-    const id = await ensureChat(normNum(v.n));
+  const f = formSheet("הודעה חדשה", [{ key: "n", label: "למי? מספר 099 או @שם משתמש", max: 21, placeholder: "099-0000000" }], "פתח שיחה", async v => {
+    const id = await ensureChat(await toNum(v.n));
     setTimeout(() => openChatWith(id), 0);
   });
   if (contacts.length) $("sheetBody").append(h("h2", { class: "sec" }, "או בחר איש קשר"),
@@ -117,7 +117,8 @@ function newChatSheet(){
 // ---------- profile tab ----------
 function paintMe(){
   $("myId").textContent = myNum || "-------";
-  $("meName").textContent = myCard.name || "";
+  $("meName").textContent = [myCard.name, myCard.user ? "@" + myCard.user : ""].filter(Boolean).join(" · ");
+  $("userVal").textContent = myCard.user ? "@" + myCard.user : "לא נבחר";
   $("nickVal").textContent = myCard.name || "לא נבחר";
   paintAvatar($("meAvatar"), myNum, myCard.name || "");
   $("whoami").textContent = user ? "מחובר כ־" + (user.displayName || user.email || "") : "";
@@ -145,6 +146,8 @@ $("nickBtn").onclick = () => formSheet("כינוי", [{ key: "name", label: "א�
   try { await saveCard(); } catch(e){ myCard.name = old; throw "השמירה נכשלה. בדוק חיבור לאינטרנט."; }
   paintMe();
 });
+$("userBtn").onclick = userSheet;
+$("onceBtn").onclick = makeOnceLink;
 // choose a number
 $("newIdBtn").onclick = () => {
   const f = formSheet("החלפת מספר", [{ key: "n", label: "7 ספרות אחרי 099", num: true, max: 7, placeholder: "1234567",
@@ -231,5 +234,7 @@ $("logoutBtn").onclick = () => confirmSheet("להתנתק?", "המספר נשא�
     watchChats();
     const want = isWeb ? normNum(new URLSearchParams(location.search).get("call")) : null;
     if (want && want !== myNum) dialSheet(fmt(want));
+    const once = isWeb ? new URLSearchParams(location.search).get("once") : null;
+    if (once) openOnce(once);
   });
 })();

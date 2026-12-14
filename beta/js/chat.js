@@ -83,6 +83,7 @@ async function decryptPreview(c){
 }
 function lastText(c){
   const l = c.last; if (!l) return "שיחה חדשה";
+  if (chatTtl(c) && Date.now() - tsOf(l.at) > chatTtl(c) * 1000) return "הודעות נעלמות פעילות";
   let t = l.text;
   if (l.e) {
     const p = prevCache.get(c.id);
@@ -247,8 +248,11 @@ function renderMsgs(){
   out.push(h("div", { class: "sysnote" }, icon("lock"), chatE2E
     ? "ההודעות בשיחה הזו מוצפנות מקצה לקצה. רק שניכם יכולים לקרוא אותן."
     : "השיחה מוגנת, אבל עדיין לא מוצפנת מקצה לקצה. ההצפנה תופעל כשהצד השני יפתח את הגרסה החדשה."));
+  const ttl = chatTtl(chats.find(x => x.id === openChat));
+  if (ttl) out.push(h("div", { class: "sysnote" }, "הודעות בשיחה הזו נעלמות אחרי " + ttlName(ttl) + "."));
   let prevDay = "", prevFrom = "", shown = 0;
   for (const m of list) {
+    if (isVanished(m, ttl)) { purgeMsg(m); continue; }
     const v = curViews.get(m.id) || { text: m.enc ? "" : (m.text || "") };
     if (findQ && !(v.text || "").toLowerCase().includes(findQ)) continue;
     shown++;

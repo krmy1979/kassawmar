@@ -153,6 +153,7 @@ button.item:hover{background:var(--surface2)}
 #meterBar{height:100%;width:0;background:var(--brand);transition:width .08s}
 .seg{display:flex;background:var(--surface2);border-radius:10px;padding:3px}
 .seg button{min-height:36px;padding:0 12px;border-radius:8px;font-size:14px;color:var(--muted)}
+.seg.wide{width:100%}.seg.wide button{flex:1;min-height:44px}
 .seg button.on{background:var(--surface);color:var(--fg);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 
 /* ---------- login ---------- */

@@ -1,5 +1,5 @@
 rules_version = '2';
-// kassawmar security rules, version 2 (publish in the Firebase console: Firestore Database > Rules)
+// kassawmar security rules, version 2.1 (publish in the Firebase console: Firestore Database > Rules)
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -38,10 +38,48 @@ service cloud.firestore {
       allow get: if request.auth != null;
       allow list: if false;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'devs', 'updated'])
+        && request.resource.data.keys().hasOnly(['name', 'devs', 'user', 'updated'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 30
-        && request.resource.data.devs is map && request.resource.data.devs.size() <= 6;
+        && request.resource.data.devs is map && request.resource.data.devs.size() <= 6
+        // a username on the card must be one this user owns in names/
+        && (!('user' in request.resource.data)
+            || getAfter(/databases/$(database)/documents/names/$(request.resource.data.user)).data.uid == uid);
       allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // names/{username} -> { uid, created }. A username someone can type instead of the 099 number.
+    match /names/{name} {
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if request.auth != null && name.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid', 'created'])
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if false;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // invites/{token} -> { uid, used, exp, created }. A one-time link: one other user may mark it used, once, before it expires.
+    match /invites/{token} {
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'used', 'exp', 'created'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.used == false
+        && request.resource.data.exp is timestamp && request.resource.data.exp < request.time + duration.value(2, 'd');
+      allow update: if request.auth != null && resource.data.used == false && request.time < resource.data.exp
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'by'])
+        && request.resource.data.used == true && request.resource.data.by == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // reports/{id} -> { from, fromNum, about, why, at }. Write-only: read them in the Firebase console.
+    match /reports/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['from', 'fromNum', 'about', 'why', 'at'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.about is string && request.resource.data.about.size() <= 12
+        && request.resource.data.why is string && request.resource.data.why.size() <= 300;
     }
 
     // ---- Messages ----
@@ -64,7 +102,10 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/profiles/$(otherIn(request.resource.data.members)))
         && request.resource.data.last == null;
       allow update: if request.auth != null && request.auth.uid in resource.data.members
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last','read','updatedAt','typing'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last','read','updatedAt','typing','ttl'])
+        // disappearing messages: off, 24 hours or 7 days (seconds)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['ttl'])
+            || request.resource.data.ttl in [0, 86400, 604800])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['last'])
             || (request.resource.data.last.from == request.auth.uid && !blockedBy(otherIn(resource.data.members))))
         // "read" (✓✓) and "typing…": each side may only set its own entry
@@ -133,7 +174,10 @@ service cloud.firestore {
                && request.resource.data.get('photo', '') == '' && request.resource.data.get('audio', '') == ''
                && !('enc' in request.resource.data) && !('encm' in request.resource.data) && !('re' in request.resource.data))
         );
-        allow delete: if false;
+        // disappearing messages: once the conversation's time has passed, either side's app removes the message
+        allow delete: if request.auth != null && request.auth.uid in chat().members
+          && chat().get('ttl', 0) > 0
+          && request.time > resource.data.at + duration.value(chat().ttl, 's');
       }
     }
   }

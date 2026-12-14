@@ -54,7 +54,10 @@ function startPeer(){
     if (err.type === "unavailable-id") { startPeer(); return; }
     if (err.type === "peer-unavailable") {
       if (logCur) logCur.unavail = true;
-      toast("האפליקציה לא פתוחה כרגע אצל הצד השני. השארתי לו הודעה שניסית להתקשר."); endCall(); return;
+      const w = lastDial; lastDial = null;
+      toast("האפליקציה לא פתוחה כרגע אצל הצד השני. השארתי לו הודעה שניסית להתקשר."); endCall();
+      if (w && !w.retry) tryWake(w.num, w.video, w.peer);
+      return;
     }
     if (err.type === "network" || err.type === "server-error") { setStatus("אין חיבור לאינטרנט"); return; }
     toast("שגיאה: " + err.type);
@@ -431,7 +434,8 @@ function endCall(){
   lastPeer = null;
 }
 
-async function placeCall(num, video){
+let lastDial = null;       // the last number dialled, in case its app turns out to be closed
+async function placeCall(num, video, retry){
   if (rec) cancelRec();
   const code = normNum(num);
   if (!code) { toast("המספר צריך להיות 099 ועוד 7 ספרות."); return false; }
@@ -445,11 +449,12 @@ async function placeCall(num, video){
     if (!nsnap.exists()) { toast("המספר " + fmt(code) + " לא קיים."); return false; }
     const psnap = await fb.F.getDoc(ref("profiles", nsnap.data().uid));
     target = psnap.exists() && psnap.data().num === code ? psnap.data().peer : null;
-    if (!target) { toast("האפליקציה לא פתוחה כרגע אצל הצד השני. השארתי לו הודעה שניסית להתקשר."); leaveMissedNote(code, video); return false; }
+    if (!target) { toast("האפליקציה לא פתוחה כרגע אצל הצד השני. השארתי לו הודעה שניסית להתקשר."); leaveMissedNote(code, video); if (!retry) tryWake(code, video, null); return false; }
   } catch(e){ toast("לא הצלחתי לבדוק את המספר. בדוק חיבור לאינטרנט."); return false; }
   try{ await getMedia(video); }catch(e){ micFail(e); toast(micErrorText(e)); return false; }
   const token = await user.getIdToken();
   const withVideo = hasVideo(localStream);
+  lastDial = { num: code, video: withVideo, peer: target, retry: !!retry };
   logStart(code, "out", withVideo);
   wireCall(peer.call(target, localStream, { metadata: { token, video: withVideo } }), "מתקשר…", code);
   return true;

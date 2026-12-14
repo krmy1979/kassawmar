@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>kassawmar</title>
 <meta name="theme-color" content="#0a7f63">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -55,6 +56,7 @@
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
   <symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a2.5 2.5 0 0 0 5 0v-1a9 9 0 1 0-3.5 7.1"/></symbol>
   <symbol id="i-once" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
   <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7 20M17 4l-2 16M4 9h17M3 15h17"/></symbol>
 </svg>
 
@@ -145,6 +147,11 @@
           <div class="meter"><div id="meterBar"></div></div>
           <p class="err" id="micHelp" role="status"></p>
         </div>
+        <div class="item col">
+          <div class="row mid"><svg class="ic"><use href="#i-bell"/></svg><span class="grow">התראות כשהאפליקציה סגורה</span>
+            <span class="val" id="pushState"></span><button class="btn small" id="pushBtn">הפעל</button></div>
+          <p class="note" id="pushHint" hidden>באייפון ההתראות עובדות רק אחרי שמוסיפים את kassawmar למסך הבית (כפתור השיתוף ← "הוסף למסך הבית") ופותחים אותה משם.</p>
+        </div>
         <div class="item"><span class="grow">מראה</span>
           <div class="seg" id="themeSeg" role="group" aria-label="מראה">
             <button data-theme="auto">אוטומטי</button><button data-theme="light">בהיר</button><button data-theme="dark">כהה</button>
@@ -163,7 +170,7 @@
         <div class="item"><span class="note grow" id="whoami"></span></div>
         <button class="item danger" id="logoutBtn"><svg class="ic"><use href="#i-logout"/></svg><span class="grow">התנתק</span></button>
       </div>
-      <p class="fine center">kassawmar · גרסת ניסיון 2.1</p>
+      <p class="fine center">kassawmar · גרסת ניסיון 2.2</p>
     </main>
 
     <button class="fab" id="fab" aria-label="חדש"><svg class="ic"><use id="fabIcon" href="#i-plus"/></svg></button>
@@ -276,6 +283,7 @@
 <script src="js/calls.js"></script>
 <script src="js/chat.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/push.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

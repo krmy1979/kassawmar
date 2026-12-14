@@ -61,6 +61,8 @@ function renderContacts(){
   $("contactList").replaceChildren(...rows);
   $("noContacts").hidden = contacts.length > 0;
   $("blockedWrap").hidden = blocked.length === 0;
+  idbPut("names", Object.fromEntries(contacts.map(c => [c.n, c.name]))).catch(() => {});   // for notifications
+  if (user) syncPush();
   $("blockedList").replaceChildren(...blocked.map(n => h("div", { class: "rowitem" },
     avatar(n), h("span", { class: "mid" }, h("span", { class: "nm" + (nameOf(n) ? "" : " num") }, label(n)), h("span", { class: "lm" }, "לא יכול להתקשר או לכתוב לך")),
     h("button", { class: "btn small", onclick: () => { blocked = blocked.filter(x => x !== n); savePrivate(); renderContacts(); } }, "בטל חסימה"))));
@@ -122,6 +124,7 @@ function paintMe(){
   $("nickVal").textContent = myCard.name || "לא נבחר";
   paintAvatar($("meAvatar"), myNum, myCard.name || "");
   $("whoami").textContent = user ? "מחובר כ־" + (user.displayName || user.email || "") : "";
+  paintPush();
   $("e2eTitle").textContent = rulesV2 && E2E.ok ? "ההודעות מוצפנות מקצה לקצה" : "השיחות מוצפנות מקצה לקצה";
   $("e2eNote").textContent = rulesV2 && E2E.ok
     ? "שיחות קול ווידאו מוצפנות תמיד. הודעות חדשות מוצפנות כך שרק שני הצדדים קוראים אותן. המפתח שמור רק במכשיר הזה, ולכן הודעות ישנות לא ייפתחו במכשיר חדש או אחרי מחיקת נתוני הדפדפן."
@@ -201,6 +204,7 @@ if (document.querySelector('link[rel="manifest"]')) {
 $("loginBtn").onclick = signIn;
 $("logoutBtn").onclick = () => confirmSheet("להתנתק?", "המספר נשאר שלך, ותקבל אותו שוב כשתתחבר.", "התנתק", async () => {
   try{ if (peer) peer.destroy(); }catch(e){}
+  await forgetPush();
   await fb.A.signOut(fb.auth);
 });
 
@@ -236,5 +240,8 @@ $("logoutBtn").onclick = () => confirmSheet("להתנתק?", "המספר נשא�
     if (want && want !== myNum) dialSheet(fmt(want));
     const once = isWeb ? new URLSearchParams(location.search).get("once") : null;
     if (once) openOnce(once);
+    const from = isWeb ? new URLSearchParams(location.search).get("from") : null;
+    if (from) { try { history.replaceState(null, "", location.pathname); } catch(e){} openFromPush(from); }
+    syncPush();
   });
 })();

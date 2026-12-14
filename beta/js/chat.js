@@ -143,7 +143,7 @@ async function startChatByNum(num){
 }
 // the callee was offline or did not answer: leave a line in the conversation so they see it next time
 async function leaveMissedNote(num, video){
-  try { const id = await ensureChat(num); await sendToChat(id, { text: video ? "📹 ניסיתי להתקשר אליך בשיחת וידאו" : "📞 ניסיתי להתקשר אליך" }); } catch(e){}
+  try { const id = await ensureChat(num); await sendToChat(id, { text: video ? "📹 ניסיתי להתקשר אליך בשיחת וידאו" : "📞 ניסיתי להתקשר אליך" }, true); } catch(e){}
 }
 
 // ---------- one conversation ----------
@@ -447,7 +447,7 @@ $("photoInput").onchange = async () => {
 $("photoClear").onclick = clearPhoto;
 
 // write one message (encrypted when the other side has keys) and update the conversation's last line
-async function sendToChat(chatId, { text = "", photo = "", audio = "", re = null }){
+async function sendToChat(chatId, { text = "", photo = "", audio = "", re = null }, quiet){
   const { F, db } = fb;
   const c = chats.find(x => x.id === chatId), other = c ? otherOf(c) : chatId.split("_").find(u => u !== user.uid);
   const devs = await e2eDevs(other, 60000);
@@ -470,6 +470,7 @@ async function sendToChat(chatId, { text = "", photo = "", audio = "", re = null
   b.set(F.doc(F.collection(db, "chats", chatId, "messages")), msg);
   b.update(F.doc(db, "chats", chatId), { last, updatedAt: F.serverTimestamp(), ["read." + user.uid]: F.serverTimestamp() });
   await b.commit();
+  if (!quiet) pushNotify(other, "msg");          // wake the other side if their app is closed (the service limits repeats)
 }
 
 function updateComposer(){

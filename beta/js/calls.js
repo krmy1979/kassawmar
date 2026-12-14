@@ -43,7 +43,7 @@ function logEnd(){
 function startPeer(){
   if (peer) { try{ peer.destroy(); }catch(e){} }
   const pid = PREFIX + user.uid + "-" + randTag();
-  setStatus("מתחבר…");
+  setStatus("מתחבר…"); stayAwake();
   peer = new Peer(pid, { config: { iceServers } });
   peer.on("open", async () => {
     try { await fb.F.setDoc(ref("profiles", user.uid), { num: myNum, peer: pid, updated: fb.F.serverTimestamp() }); setStatus("מחובר", true); }
@@ -54,7 +54,7 @@ function startPeer(){
     if (err.type === "unavailable-id") { startPeer(); return; }
     if (err.type === "peer-unavailable") {
       if (logCur) logCur.unavail = true;
-      toast("המספר לא מחובר כרגע. השארתי לו הודעה שניסית להתקשר."); endCall(); return;
+      toast("האפליקציה לא פתוחה כרגע אצל הצד השני. השארתי לו הודעה שניסית להתקשר."); endCall(); return;
     }
     if (err.type === "network" || err.type === "server-error") { setStatus("אין חיבור לאינטרנט"); return; }
     toast("שגיאה: " + err.type);
@@ -62,9 +62,21 @@ function startPeer(){
   peer.on("call", call => { handleIncoming(call).catch(() => { try{ call.close(); }catch(e){} }); });
 }
 // bring the connection back when returning to the app (phones put background tabs to sleep)
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && peer && !peer.destroyed && peer.disconnected && !currentCall) { try{ peer.reconnect(); }catch(e){} }
-});
+function wakePeer(){
+  if (!user || !myNum || currentCall || pendingCall || !peer) return;
+  if (peer.destroyed) { startPeer(); return; }
+  if (peer.disconnected) { try{ peer.reconnect(); }catch(e){ startPeer(); } }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) wakePeer(); });
+addEventListener("pageshow", wakePeer); addEventListener("online", wakePeer); document.addEventListener("resume", wakePeer);
+// Browsers put background tabs to sleep, and a sleeping tab cannot receive calls. Holding a lock asks the browser
+// to keep this tab awake while the app is open (it still sleeps when the phone locks or the browser is closed).
+let awakeLock = false;
+function stayAwake(){
+  if (awakeLock || !navigator.locks) return;
+  awakeLock = true;
+  navigator.locks.request("kassawmar-awake-" + randTag(), () => new Promise(() => {})).catch(() => { awakeLock = false; });
+}
 
 async function handleIncoming(call){
   if (currentCall || pendingCall) { call.close(); return; }
@@ -433,7 +445,7 @@ async function placeCall(num, video){
     if (!nsnap.exists()) { toast("המספר " + fmt(code) + " לא קיים."); return false; }
     const psnap = await fb.F.getDoc(ref("profiles", nsnap.data().uid));
     target = psnap.exists() && psnap.data().num === code ? psnap.data().peer : null;
-    if (!target) { toast("המספר לא מחובר כרגע. השארתי לו הודעה שניסית להתקשר."); leaveMissedNote(code, video); return false; }
+    if (!target) { toast("האפליקציה לא פתוחה כרגע אצל הצד השני. השארתי לו הודעה שניסית להתקשר."); leaveMissedNote(code, video); return false; }
   } catch(e){ toast("לא הצלחתי לבדוק את המספר. בדוק חיבור לאינטרנט."); return false; }
   try{ await getMedia(video); }catch(e){ micFail(e); toast(micErrorText(e)); return false; }
   const token = await user.getIdToken();

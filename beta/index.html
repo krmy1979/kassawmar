@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="css/app.css?v=2.5">
+<link rel="stylesheet" href="css/app.css?v=2.6">
 </head>
 <body>
 
@@ -170,7 +170,7 @@
         <div class="item"><span class="note grow" id="whoami"></span></div>
         <button class="item danger" id="logoutBtn"><svg class="ic"><use href="#i-logout"/></svg><span class="grow">התנתק</span></button>
       </div>
-      <p class="fine center">kassawmar · גרסת ניסיון 2.5</p>
+      <p class="fine center">kassawmar · גרסת ניסיון 2.6</p>
     </main>
 
     <button class="fab" id="fab" aria-label="חדש"><svg class="ic"><use id="fabIcon" href="#i-plus"/></svg></button>
@@ -181,6 +181,14 @@
       <button data-tab="contacts"><span class="tic"><svg class="ic"><use href="#i-users"/></svg></span>אנשי קשר</button>
       <button data-tab="me"><span class="tic"><svg class="ic"><use href="#i-user"/></svg></span>אני</button>
     </nav>
+  </div>
+
+  <!-- computer screens only: what the wide area shows before a conversation is opened -->
+  <div class="desk-empty" id="deskEmpty" hidden>
+    <div class="empty-art"><svg class="ic"><use href="#i-chat"/></svg></div>
+    <b>kassawmar</b>
+    <p>בחר שיחה מהרשימה, או לחץ על הכפתור הירוק כדי להתחיל שיחה חדשה.</p>
+    <p class="fine"><svg class="ic" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-lock"/></svg> שיחות והודעות מוצפנות מקצה לקצה</p>
   </div>
 
   <!-- ============ one conversation ============ -->
@@ -278,12 +286,12 @@
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/core.js?v=2.5"></script>
-<script src="js/e2e.js?v=2.5"></script>
-<script src="js/calls.js?v=2.5"></script>
-<script src="js/chat.js?v=2.5"></script>
-<script src="js/extras.js?v=2.5"></script>
-<script src="js/push.js?v=2.5"></script>
-<script src="js/ui.js?v=2.5"></script>
+<script src="js/core.js?v=2.6"></script>
+<script src="js/e2e.js?v=2.6"></script>
+<script src="js/calls.js?v=2.6"></script>
+<script src="js/chat.js?v=2.6"></script>
+<script src="js/extras.js?v=2.6"></script>
+<script src="js/push.js?v=2.6"></script>
+<script src="js/ui.js?v=2.6"></script>
 </body>
 </html>

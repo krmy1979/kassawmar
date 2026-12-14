@@ -8,6 +8,7 @@ function show(mode){
   $("loginView").hidden = mode !== "login";
   $("mainView").hidden = !loggedIn;
   $("chatView").hidden = !(loggedIn && openChat);
+  $("deskEmpty").hidden = !loggedIn;
   $("incomingView").hidden = mode !== "incoming";
   $("callView").hidden = mode !== "call";
   if (mode === "incoming" || mode === "call") { if (!$("sheet").hidden) closeSheet(); $("lightbox").hidden = true; }

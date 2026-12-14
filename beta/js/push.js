@@ -90,4 +90,8 @@ function openFromPush(num, call){
     h("p", { class: "note" }, "אם הוא עדיין מחכה על הקו, השיחה תצלצל כאן בעוד כמה שניות. אם לא, אפשר לחזור אליו:"),
     h("div", { class: "menu" }, item("phone", "התקשר חזרה", () => placeCall(num, false)), item("video", "חזור בשיחת וידאו", () => placeCall(num, true)), item("chat", "שלח הודעה", () => startChatByNum(num))) ]);
 }
-if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.openNum) openFromPush(e.data.openNum, !!e.data.call); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
+  if (!e.data || !e.data.openNum) return;
+  if (pendingCall && uiMode === "incoming") { if (e.data.answer) answerCall(true); return; }   // the call is ringing here: the answer screen is already up
+  openFromPush(e.data.openNum, !!e.data.call);
+});

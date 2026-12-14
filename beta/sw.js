@@ -32,7 +32,8 @@ self.addEventListener("push", e => e.waitUntil((async () => {
     { body: call ? "גע כאן כדי לפתוח את kassawmar. השיחה תתחבר כשהאפליקציה תיפתח." : "גע כאן כדי לקרוא",
       tag: (call ? "c" : "m") + num, renotify: true, requireInteraction: call,
       vibrate: call ? [500, 250, 500, 250, 500, 250, 500] : [200], dir: "rtl", lang: "he",
-      icon: "../icons/icon-192.png", badge: "../icons/icon-192.png", data: { num, call } });
+      icon: "../icons/icon-192.png", badge: "../icons/icon-192.png", data: { num, call },
+      actions: call ? [{ action: "answer", title: "פתח את האפליקציה" }] : [] });
 })()));
 
 self.addEventListener("notificationclick", e => {
@@ -42,7 +43,8 @@ self.addEventListener("notificationclick", e => {
     const scope = self.registration.scope;
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const w = wins.find(w => w.url.startsWith(scope));
-    if (w) { try { await w.focus(); } catch(err){} w.postMessage({ openNum: num, call }); }
-    else await self.clients.openWindow(scope + (num ? "?from=099" + num + (call ? "&k=call" : "") : ""));
+    // an open app window: bring it to the front. If that is not possible, open a new one.
+    if (w) { try { const f = await w.focus(); (f || w).postMessage({ openNum: num, call, answer: e.action === "answer" }); return; } catch(err){} }
+    await self.clients.openWindow(scope + (num ? "?from=099" + num + (call ? "&k=call" : "") : ""));
   })());
 });

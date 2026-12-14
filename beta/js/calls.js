@@ -106,6 +106,7 @@ async function handleIncoming(call){
   logStart(num, "in", call._video);
   show("incoming");
   ring(true);
+  incomingNote(true, num, call._video);
   call.on("close", () => { if (pendingCall === call) { pendingCall = null; ring(false); logEnd(); if (!currentCall) show("idle"); } });
 }
 
@@ -207,14 +208,37 @@ function tone(freqs, at, len, vol){
 // incoming call: a telephone ring ("ring-ring", pause) that repeats until the call is answered, rejected or given up
 function ring(on){
   clearInterval(ringInt);
+  if (!on) incomingNote(false);
   try { if (navigator.vibrate) navigator.vibrate(on ? [400, 200, 400] : 0); } catch(e){}
   if (!on) return;
   const burst = () => {
-    try { tone([440, 480], 0, .4, .22); tone([440, 480], .6, .4, .22); } catch(e){}
+    try { tone([440, 480], 0, .4, .45); tone([440, 480], .6, .4, .45); } catch(e){}
     try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch(e){}
   };
   burst(); ringInt = setInterval(burst, 3000);
 }
+// A call arrived while the app is in the background (another app or tab is on screen, or the screen is off):
+// the ring alone is easy to miss, so show a notification with an answer button, again every five seconds.
+let noteInt;
+async function incomingNote(on, num, video){
+  clearInterval(noteInt);
+  try {
+    const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    if (!reg) return;
+    if (!on) { for (const n of await reg.getNotifications()) if (n.tag && n.tag[0] === "c") n.close(); return; }
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const show = () => {
+      if (!pendingCall) { clearInterval(noteInt); return; }
+      if (document.hidden) reg.showNotification((video ? "📹 " : "📞 ") + label(num) + " מתקשר אליך", {
+        body: "גע כאן כדי לענות", tag: "c" + num, renotify: true, requireInteraction: true, dir: "rtl", lang: "he",
+        vibrate: [500, 250, 500, 250, 500, 250, 500], icon: "../icons/icon-192.png", badge: "../icons/icon-192.png",
+        actions: [{ action: "answer", title: "ענה" }], data: { num, call: true } }).catch(() => {});
+    };
+    show(); noteInt = setInterval(show, 5000);
+  } catch(e){}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && pendingCall) incomingNote(false).then(() => { if (pendingCall) incomingNote(true, pendingCall._num, pendingCall._video); }); });
+
 // outgoing call: the quiet "tuuu… tuuu…" the caller hears while the other side is ringing
 function ringback(on){
   clearInterval(backInt);

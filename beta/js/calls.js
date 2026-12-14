@@ -190,22 +190,37 @@ $("micBtn").onclick = async () => {
 if (inApp) micFail({ name: "InApp" });
 
 // ---------- ringing ----------
-let ringCtx, ringInt;
+let ringCtx, ringInt, backInt;
+// one tone made of several frequencies, starting `at` seconds from now and lasting `len` seconds
+function tone(freqs, at, len, vol){
+  ringCtx = ringCtx || new (window.AudioContext||window.webkitAudioContext)();
+  if (ringCtx.state === "suspended") ringCtx.resume();
+  const t = ringCtx.currentTime + at;
+  for (const f of freqs) {
+    const o = ringCtx.createOscillator(), g = ringCtx.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02);
+    g.gain.setValueAtTime(vol, t + len - .03); g.gain.linearRampToValueAtTime(0, t + len);
+    o.connect(g).connect(ringCtx.destination); o.start(t); o.stop(t + len + .02);
+  }
+}
+// incoming call: a telephone ring ("ring-ring", pause) that repeats until the call is answered, rejected or given up
 function ring(on){
   clearInterval(ringInt);
   try { if (navigator.vibrate) navigator.vibrate(on ? [400, 200, 400] : 0); } catch(e){}
   if (!on) return;
-  try{
-    ringCtx = ringCtx || new (window.AudioContext||window.webkitAudioContext)();
-    if (ringCtx.state === "suspended") ringCtx.resume();
-    const tone = (f, at, len) => { const o = ringCtx.createOscillator(), g = ringCtx.createGain();
-      o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, ringCtx.currentTime + at);
-      g.gain.linearRampToValueAtTime(.09, ringCtx.currentTime + at + .03); g.gain.linearRampToValueAtTime(0, ringCtx.currentTime + at + len);
-      o.connect(g).connect(ringCtx.destination); o.start(ringCtx.currentTime + at); o.stop(ringCtx.currentTime + at + len + .02); };
-    const beep = () => { tone(660, 0, .22); tone(880, .26, .22); tone(660, .52, .22); tone(880, .78, .3);
-      try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch(e){} };
-    beep(); ringInt = setInterval(beep, 2400);
-  }catch(e){}
+  const burst = () => {
+    try { tone([440, 480], 0, .4, .22); tone([440, 480], .6, .4, .22); } catch(e){}
+    try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch(e){}
+  };
+  burst(); ringInt = setInterval(burst, 3000);
+}
+// outgoing call: the quiet "tuuu… tuuu…" the caller hears while the other side is ringing
+function ringback(on){
+  clearInterval(backInt);
+  if (!on) return;
+  const beep = () => { try { tone([425], 0, 1, .05); } catch(e){} };
+  beep(); backInt = setInterval(beep, 4000);
 }
 
 let wakeLock = null;
@@ -237,12 +252,13 @@ function wireCall(call, label_, num){
   if (label_ === "מתקשר…") noAnswerTimer = setTimeout(() => {
     if (currentCall === call && !call._live) { toast("אין מענה. השארתי הודעה שניסית להתקשר."); endCall(); }
   }, 45000);
+  ringback(label_ === "מתקשר…");
   showLocalVideo();
   $("callToast").textContent = camNote ? "אין גישה למצלמה, השיחה בקול בלבד." : ""; camNote = false;
   call.on("stream", remote => {
     if (currentCall !== call || call._gotStream) return;
     call._gotStream = true; call._live = true;
-    clearTimeout(noAnswerTimer);
+    clearTimeout(noAnswerTimer); ringback(false);
     lastPeer = num;
     if (logCur) { logCur.ok = true; logCur.t0 = Date.now(); }
     playRemote(remote);
@@ -421,7 +437,7 @@ function startTimer(){
 }
 
 function endCall(){
-  ring(false);
+  ring(false); ringback(false);
   clearInterval(timerInt); clearInterval(qualInt);
   clearTimeout(noAnswerTimer);
   keepAwake(false);

@@ -113,10 +113,10 @@ export default {
       if (url.pathname === "/notify") {
         const to = String(body.to || ""), kind = ["call", "video", "msg"].includes(body.kind) ? body.kind : "msg";
         if (!/^[A-Za-z0-9]{10,64}$/.test(to) || to === me.uid) return reply(req, 400, { error: "to" });
-        // at most one notification per sender, receiver and kind every 20 seconds
+        // limit repeats per sender, receiver and kind: a call may "ring" again every 4 seconds, a message every 20
         const gate = new Request("https://gate.invalid/" + me.uid + "/" + to + "/" + kind);
         if (await caches.default.match(gate)) return reply(req, 200, { ok: true, sent: 0, why: "recent" });
-        await caches.default.put(gate, new Response("1", { headers: { "Cache-Control": "max-age=20" } }));
+        await caches.default.put(gate, new Response("1", { headers: { "Cache-Control": "max-age=" + (kind === "msg" ? 20 : 4) } }));
         const rec = await env.KV.get("u:" + to, "json");
         if (!rec || !Object.keys(rec.subs).length) return reply(req, 200, { ok: true, sent: 0, why: "no devices" });
         // the sender's 099 number, read from Firestore with the sender's own token

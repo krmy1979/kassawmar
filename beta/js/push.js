@@ -61,9 +61,12 @@ async function tryWake(num, video, stalePeer){
   if (!sent) return;                                   // they have not turned notifications on: the "tried to call" note is all we can do
   toast("שלחתי ל" + (nameOf(num) ? "־" + nameOf(num) : "צד השני") + " התראה. אם האפליקציה תיפתח אצלו בדקה הקרובה, השיחה תתחיל לבד.");
   const me = waking = {}, t0 = Date.now();
+  let turn = 0;
   while (Date.now() - t0 < 60000 && waking === me) {
     await new Promise(r => setTimeout(r, 3000));
     if (uiMode !== "idle" || currentCall || pendingCall) break;
+    // keep their phone "ringing": the notification sounds again every six seconds, for about 45 seconds
+    if (++turn % 2 === 0 && turn <= 14) pushNotify(uid, video ? "video" : "call");
     try {
       const p = await fb.F.getDoc(ref("profiles", uid)), d = p.exists() ? p.data() : null;
       // back online = a new connection id, or the same id registered again (a newer "updated" time)

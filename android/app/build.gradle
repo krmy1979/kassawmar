@@ -1,0 +1,25 @@
+// kassawmar for Android: the web app in a Trusted Web Activity (Chrome, full screen, same sign-in),
+// plus a native part that turns an incoming-call notification into a real ringing call screen.
+plugins { id "com.android.application" }
+
+android {
+    namespace "com.kassawmar.app"
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.kassawmar.app"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    buildTypes { release { minifyEnabled false } }   // left unsigned here; signed afterwards with the private key
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}

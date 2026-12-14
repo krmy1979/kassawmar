@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">kassawmar</string>
+    <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://krmy1979.github.io\" } }]</string>
+    <string name="calls_channel">שיחות נכנסות</string>
+    <string name="incoming">שיחה נכנסת</string>
+    <string name="answer">ענה</string>
+    <string name="decline">דחה</string>
+</resources>

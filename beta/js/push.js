@@ -55,6 +55,8 @@ async function tryWake(num, video, stalePeer){
   let uid = null;
   try { const s = await fb.F.getDoc(ref("numbers", num)); uid = s.exists() ? s.data().uid : null; } catch(e){}
   if (!uid) return;
+  let basePeer = null, baseAt = 0;                       // how their profile looks now, while the app is closed
+  try { const p = await fb.F.getDoc(ref("profiles", uid)); if (p.exists()) { basePeer = p.data().peer || null; baseAt = p.data().updated ? p.data().updated.toMillis() : 0; } } catch(e){}
   const sent = await pushNotify(uid, video ? "video" : "call");
   if (!sent) return;                                   // they have not turned notifications on: the "tried to call" note is all we can do
   toast("שלחתי ל" + (nameOf(num) ? "־" + nameOf(num) : "צד השני") + " התראה. אם האפליקציה תיפתח אצלו בדקה הקרובה, השיחה תתחיל לבד.");
@@ -64,7 +66,8 @@ async function tryWake(num, video, stalePeer){
     if (uiMode !== "idle" || currentCall || pendingCall) break;
     try {
       const p = await fb.F.getDoc(ref("profiles", uid)), d = p.exists() ? p.data() : null;
-      if (d && d.num === num && d.peer && d.peer !== stalePeer && d.updated && Date.now() - d.updated.toMillis() < 90000) {
+      // back online = a new connection id, or the same id registered again (a newer "updated" time)
+      if (d && d.num === num && d.peer && (d.peer !== basePeer || (d.updated && d.updated.toMillis() > baseAt))) {
         waking = null; await new Promise(r => setTimeout(r, 1200)); placeCall(num, video, true); return;
       }
     } catch(e){}
@@ -72,6 +75,16 @@ async function tryWake(num, video, stalePeer){
   if (waking === me) waking = null;
 }
 
-// a notification was tapped: open the conversation with that number
-function openFromPush(num){ num = normNum(num); if (num && user && myNum && num !== myNum && uiMode === "idle") startChatByNum(num); }
-if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.openNum) openFromPush(e.data.openNum); });
+// A notification was tapped. For a call: connect afresh so the caller's app can ring us, and offer to call back
+// in case it does not. For a message: open the conversation.
+function openFromPush(num, call){
+  num = normNum(num);
+  if (!num || !user || !myNum || num === myNum || uiMode !== "idle") return;
+  if (!call) { startChatByNum(num); return; }
+  if (!currentCall && !pendingCall && Date.now() - peerStartedAt > 8000) startPeer();   // unless a fresh connection was just made
+  const item = (ic, text, fn) => h("button", { onclick: () => { closeSheet(); fn(); } }, icon(ic), text);
+  openSheet(label(num) + " התקשר אליך", [
+    h("p", { class: "note" }, "אם הוא עדיין מחכה על הקו, השיחה תצלצל כאן בעוד כמה שניות. אם לא, אפשר לחזור אליו:"),
+    h("div", { class: "menu" }, item("phone", "התקשר חזרה", () => placeCall(num, false)), item("video", "חזור בשיחת וידאו", () => placeCall(num, true)), item("chat", "שלח הודעה", () => startChatByNum(num))) ]);
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.openNum) openFromPush(e.data.openNum, !!e.data.call); });

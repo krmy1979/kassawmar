@@ -31,17 +31,17 @@ self.addEventListener("push", e => e.waitUntil((async () => {
     call ? (d.k === "video" ? "📹 " : "📞 ") + who + " מתקשר אליך" : "💬 הודעה חדשה מ־" + who,
     { body: call ? "גע כאן כדי לפתוח את kassawmar. השיחה תתחבר כשהאפליקציה תיפתח." : "גע כאן כדי לקרוא",
       tag: (call ? "c" : "m") + num, renotify: true, requireInteraction: call, dir: "rtl", lang: "he",
-      icon: "../icons/icon-192.png", badge: "../icons/icon-192.png", data: { num } });
+      icon: "../icons/icon-192.png", badge: "../icons/icon-192.png", data: { num, call } });
 })()));
 
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const num = (e.notification.data || {}).num || "";
+  const num = (e.notification.data || {}).num || "", call = !!(e.notification.data || {}).call;
   e.waitUntil((async () => {
     const scope = self.registration.scope;
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const w = wins.find(w => w.url.startsWith(scope));
-    if (w) { try { await w.focus(); } catch(err){} w.postMessage({ openNum: num }); }
-    else await self.clients.openWindow(scope + (num ? "?from=099" + num : ""));
+    if (w) { try { await w.focus(); } catch(err){} w.postMessage({ openNum: num, call }); }
+    else await self.clients.openWindow(scope + (num ? "?from=099" + num + (call ? "&k=call" : "") : ""));
   })());
 });

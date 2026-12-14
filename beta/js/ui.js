@@ -241,7 +241,7 @@ $("logoutBtn").onclick = () => confirmSheet("להתנתק?", "המספר נשא�
     const once = isWeb ? new URLSearchParams(location.search).get("once") : null;
     if (once) openOnce(once);
     const from = isWeb ? new URLSearchParams(location.search).get("from") : null;
-    if (from) { try { history.replaceState(null, "", location.pathname); } catch(e){} openFromPush(from); }
+    if (from) { const wasCall = new URLSearchParams(location.search).get("k") === "call"; try { history.replaceState(null, "", location.pathname); } catch(e){} setTimeout(() => openFromPush(from, wasCall), 1500); }
     syncPush();
   });
 })();

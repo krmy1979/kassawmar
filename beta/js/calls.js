@@ -40,7 +40,9 @@ function logEnd(){
 }
 
 // ---------- PeerJS ----------
+let peerStartedAt = 0;
 function startPeer(){
+  peerStartedAt = Date.now();
   if (peer) { try{ peer.destroy(); }catch(e){} }
   const pid = PREFIX + user.uid + "-" + randTag();
   setStatus("מתחבר…"); stayAwake();
@@ -70,7 +72,13 @@ function wakePeer(){
   if (peer.destroyed) { startPeer(); return; }
   if (peer.disconnected) { try{ peer.reconnect(); }catch(e){ startPeer(); } }
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) wakePeer(); });
+// after more than two minutes in the background the connection may be dead without the app knowing: start a fresh one
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  const longAway = hiddenAt && Date.now() - hiddenAt > 120000; hiddenAt = 0;
+  if (longAway && user && myNum && peer && !currentCall && !pendingCall) startPeer(); else wakePeer();
+});
 addEventListener("pageshow", wakePeer); addEventListener("online", wakePeer); document.addEventListener("resume", wakePeer);
 // Browsers put background tabs to sleep, and a sleeping tab cannot receive calls. Holding a lock asks the browser
 // to keep this tab awake while the app is open (it still sleeps when the phone locks or the browser is closed).

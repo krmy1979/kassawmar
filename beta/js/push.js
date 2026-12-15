@@ -31,7 +31,8 @@ async function syncPush(force){
     const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(rej, 8000))]);
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(PUSH_KEY) });
-    const sig = JSON.stringify([user.uid, sub.endpoint, blocked]);
+    // registered again once a day, so a registration the service dropped heals by itself
+    const sig = JSON.stringify([user.uid, sub.endpoint, blocked, new Date().toDateString()]);
     if (!force && store("kw-push-sig") === sig) { paintPush(); return true; }
     const r = await pushCall("/subscribe", { dev: pushDev(), sub: sub.toJSON(), blocked });
     if (r && r.ok) store("kw-push-sig", sig);

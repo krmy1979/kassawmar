@@ -240,6 +240,33 @@ async function incomingNote(on, num, video){
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && pendingCall) incomingNote(false).then(() => { if (pendingCall) incomingNote(true, pendingCall._num, pendingCall._video); }); });
 
+// While an outgoing call rings unanswered, the other side's app may look connected but be asleep in the background
+// (phones freeze background pages). So: keep their phone ringing through notifications every six seconds, and if
+// their app comes back with a new connection, drop this attempt and dial the new connection.
+let superInt;
+function superviseOutgoing(call, on){
+  clearInterval(superInt);
+  const d = lastDial;
+  if (!on || !d || !d.uid) return;
+  let n = 0;
+  const tick = async () => {
+    if (currentCall !== call || call._live) { clearInterval(superInt); return; }
+    if (n++ % 2 === 0) pushNotify(d.uid, d.video ? "video" : "call");
+    if (d.retry) return;
+    try {
+      const p = await fb.F.getDoc(ref("profiles", d.uid)), pd = p.exists() ? p.data() : null;
+      if (pd && pd.num === d.num && pd.peer && pd.peer !== d.peer && currentCall === call && !call._live) {
+        clearInterval(superInt);
+        logCur = null; lastDial = null;                 // the abandoned attempt is not a call of its own
+        endCall();
+        setTimeout(() => placeCall(d.num, d.video, true), 800);
+      }
+    } catch(e){}
+  };
+  setTimeout(tick, 2500);
+  superInt = setInterval(tick, 3000);
+}
+
 // outgoing call: the quiet "tuuu… tuuu…" the caller hears while the other side is ringing
 function ringback(on){
   clearInterval(backInt);
@@ -278,6 +305,7 @@ function wireCall(call, label_, num){
     if (currentCall === call && !call._live) { toast("אין מענה. השארתי הודעה שניסית להתקשר."); endCall(); }
   }, 45000);
   ringback(label_ === "מתקשר…");
+  superviseOutgoing(call, label_ === "מתקשר…");
   showLocalVideo();
   $("callToast").textContent = camNote ? "אין גישה למצלמה, השיחה בקול בלבד." : ""; camNote = false;
   call.on("stream", remote => {
@@ -462,7 +490,7 @@ function startTimer(){
 }
 
 function endCall(){
-  ring(false); ringback(false);
+  ring(false); ringback(false); clearInterval(superInt);
   clearInterval(timerInt); clearInterval(qualInt);
   clearTimeout(noAnswerTimer);
   keepAwake(false);
@@ -492,10 +520,11 @@ async function placeCall(num, video, retry){
   if (currentCall || pendingCall) endCall();
   if (peer && !peer.destroyed && peer.disconnected) { try{ peer.reconnect(); }catch(e){} }
   if (!peer || !peer.open) { toast("עדיין לא מחובר לאינטרנט, נסה שוב בעוד רגע."); return false; }
-  let target;
+  let target, targetUid = null;
   try {
     const nsnap = await fb.F.getDoc(ref("numbers", code));
     if (!nsnap.exists()) { toast("המספר " + fmt(code) + " לא קיים."); return false; }
+    targetUid = nsnap.data().uid;
     const psnap = await fb.F.getDoc(ref("profiles", nsnap.data().uid));
     target = psnap.exists() && psnap.data().num === code ? psnap.data().peer : null;
     if (!target) { toast("האפליקציה לא פתוחה כרגע אצל הצד השני. השארתי לו הודעה שניסית להתקשר."); leaveMissedNote(code, video); if (!retry) tryWake(code, video, null); return false; }
@@ -503,7 +532,7 @@ async function placeCall(num, video, retry){
   try{ await getMedia(video); }catch(e){ micFail(e); toast(micErrorText(e)); return false; }
   const token = await user.getIdToken();
   const withVideo = hasVideo(localStream);
-  lastDial = { num: code, video: withVideo, peer: target, retry: !!retry };
+  lastDial = { num: code, video: withVideo, peer: target, uid: targetUid, retry: !!retry };
   logStart(code, "out", withVideo);
   wireCall(peer.call(target, localStream, { metadata: { token, video: withVideo } }), "מתקשר…", code);
   return true;

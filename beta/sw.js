@@ -20,8 +20,8 @@ self.addEventListener("push", e => e.waitUntil((async () => {
   let d = {}; try { d = e.data.json(); } catch(err){}
   const num = /^\d{7}$/.test(d.n || "") ? d.n : "";
   const call = d.k === "call" || d.k === "video";
-  // a message while the app is on screen: the app itself already beeps (iPhone requires a notification every time)
-  if (!call && !IOS) {
+  // the app is on screen: it already rings / beeps by itself (iPhone requires a notification every time)
+  if (!IOS) {
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     if (wins.some(w => w.visibilityState === "visible" && w.url.startsWith(self.registration.scope))) return;
   }

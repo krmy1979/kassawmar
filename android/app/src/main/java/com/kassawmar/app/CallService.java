@@ -19,7 +19,10 @@ import com.google.androidbrowserhelper.trusted.DelegationService;
 public class CallService extends DelegationService {
     static final String CHANNEL = "incoming_calls_v1";
     static final String CALL_WORD = "מתקשר";          // the web app's call notifications are titled "… מתקשר אליך"
-    static final long RING_FOR_MS = 35000;            // stop by itself if nothing renews the notification
+    static final long RING_MAX_MS = 60000;            // never ring longer than this
+    static final long QUIET_STOP_MS = 20000;          // stop when the caller stopped asking (no repeat for this long)
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private Runnable stop;
 
     @Override
     public boolean onNotifyNotificationWithChannel(String platformTag, int platformId, Notification notification, String channelName) {
@@ -33,8 +36,15 @@ public class CallService extends DelegationService {
     }
 
     private boolean ring(String tag, int id, Notification original, String title) {
-        NotificationManager nm = getSystemService(NotificationManager.class);
+        final NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm == null || !nm.areNotificationsEnabled()) return false;
+        // the caller's app repeats the notification every few seconds while it waits. If this call is already
+        // ringing, leave the ringtone alone (posting again would restart it) and only push back the quiet-stop.
+        if (stop != null) handler.removeCallbacks(stop);
+        stop = () -> { nm.cancel(tag, id); IncomingCallActivity.closeIfShowing(tag, id); };
+        handler.postDelayed(stop, QUIET_STOP_MS);
+        for (android.service.notification.StatusBarNotification sbn : nm.getActiveNotifications())
+            if (sbn.getId() == id && tag.equals(sbn.getTag())) return true;
         if (nm.getNotificationChannel(CHANNEL) == null) {
             NotificationChannel ch = new NotificationChannel(CHANNEL, getString(R.string.calls_channel), NotificationManager.IMPORTANCE_HIGH);
             ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE), new AudioAttributes.Builder()
@@ -60,7 +70,7 @@ public class CallService extends DelegationService {
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setOnlyAlertOnce(false)
                 .setFullScreenIntent(fullScreen, true)
-                .setTimeoutAfter(RING_FOR_MS);
+                .setTimeoutAfter(RING_MAX_MS);
         Notification n = b.build();
         n.flags |= Notification.FLAG_INSISTENT;          // keep ringing until it is opened or cancelled
         nm.notify(tag, id, n);
